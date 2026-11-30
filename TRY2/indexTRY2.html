@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>外国人材 受入れシミュレーター</title>
+<meta name="description" content="外国人材の新規採用を検討している企業向けに、国ごとの特徴と、受入れにかかる費用の目安をその場で試算できるページです。">
+<style>
+:root{
+  --bg:#f3f6f2; --card:#ffffff; --ink:#1c2420; --muted:#5b6660; --line:#dde5df;
+  --accent:#2e7d4f; --accent-ink:#ffffff; --accent-soft:#e2f1e7;
+  --warn:#9a6400; --warn-soft:#fbefd6; --shadow:0 1px 3px rgba(0,0,0,.06);
+  --b1:#2e7d4f; --b2:#5fa97b; --b3:#a9d3b6; --b4:#d9a441; --b5:#8c7bc0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141816; --card:#1d2320; --ink:#e8eeea; --muted:#a2aea7; --line:#323b36;
+    --accent:#6cc690; --accent-ink:#10231a; --accent-soft:#1f3328;
+    --warn:#e6b04f; --warn-soft:#3a2f1a; --shadow:none;
+    --b1:#6cc690; --b2:#4b9a6c; --b3:#2f6b49; --b4:#e0b45a; --b5:#a597d6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141816; --card:#1d2320; --ink:#e8eeea; --muted:#a2aea7; --line:#323b36;
+  --accent:#6cc690; --accent-ink:#10231a; --accent-soft:#1f3328;
+  --warn:#e6b04f; --warn-soft:#3a2f1a; --shadow:none;
+  --b1:#6cc690; --b2:#4b9a6c; --b3:#2f6b49; --b4:#e0b45a; --b5:#a597d6;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  line-height:1.65;font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 64px}
+header h1{font-size:1.45rem;margin:8px 0 4px}
+header p{margin:0 0 16px;color:var(--muted);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{font-size:1.1rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.85rem;flex:none}
+.muted{color:var(--muted);font-size:.88rem}
+
+/* 国選択 */
+.countries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media (min-width:640px){.countries{grid-template-columns:repeat(6,1fr)}}
+.cbtn{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-size:.88rem;cursor:pointer;text-align:center;line-height:1.3}
+.cbtn .flag{display:block;font-size:1.6rem;margin-bottom:2px}
+.cbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.cbtn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.profile{margin-top:14px;display:grid;gap:12px}
+@media (min-width:640px){.profile{grid-template-columns:1fr 1fr}}
+.tagline{font-weight:700;font-size:1.02rem;margin:0}
+.meter-row{display:grid;grid-template-columns:9.5em 1fr;align-items:center;gap:8px;font-size:.88rem;margin:6px 0}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s}
+.facts{margin:0;padding:0;list-style:none;font-size:.9rem}
+.facts li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.facts li b{flex:none;width:6.5em;color:var(--muted);font-weight:600}
+.box{border-radius:10px;padding:10px 12px;font-size:.9rem}
+.box.good{background:var(--accent-soft)}
+.box.note{background:var(--warn-soft)}
+.box h3{margin:0 0 4px;font-size:.92rem}
+.box ul{margin:0;padding-left:1.2em}
+
+/* 入力 */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.field{margin:14px 0}
+.field label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.94rem;margin-bottom:6px}
+.field label output{font-weight:700;color:var(--accent);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:1.3rem;cursor:pointer}
+.stepper input{width:80px;height:44px;text-align:center;font:inherit;font-size:1.1rem;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.check{display:flex;align-items:center;gap:10px;font-size:.94rem;cursor:pointer;padding:6px 0}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.grid2{display:grid;gap:0 20px}
+@media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+
+/* 結果 */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+.kpi .v{font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;word-break:break-all}
+.kpi.main{background:var(--accent-soft);border-color:var(--accent);grid-column:1/-1}
+@media (min-width:640px){.kpi.main{grid-column:auto}}
+.stack{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:14px 0 8px;background:var(--line)}
+.stack span{display:block;height:100%;transition:width .35s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right}
+tr.sub td{color:var(--muted);font-size:.84rem}
+tr.total td{font-weight:800;border-top:2px solid var(--ink)}
+details summary{cursor:pointer;font-weight:600;padding:6px 0}
+.tablewrap{overflow-x:auto}
+.cmp tr.on td{background:var(--accent-soft);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{appearance:none;border:none;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.toast{font-size:.86rem;color:var(--accent);min-height:1.4em;margin-top:6px}
+footer{font-size:.8rem;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>外国人材 受入れシミュレーター</h1>
+  <p>国を選んで、人数と給与を動かすだけ。国ごとの特徴と、受入れにかかる費用の目安がすぐわかります。</p>
+</header>
+
+<section class="card" aria-labelledby="h-country">
+  <h2 id="h-country"><span class="no">1</span>どの国から迎えますか？</h2>
+  <div class="countries" id="countries" role="group" aria-label="国を選ぶ"></div>
+
+  <div class="profile" id="profile" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="h-plan">
+  <h2 id="h-plan"><span class="no">2</span>採用の条件を入れてください</h2>
+
+  <div class="field">
+    <label>在留資格（受入れの制度）</label>
+    <div class="seg" id="status" role="group" aria-label="在留資格を選ぶ"></div>
+    <p class="muted" id="statusNote" style="margin:6px 0 0"></p>
+  </div>
+
+  <div class="grid2">
+    <div class="field">
+      <label for="people">採用する人数</label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="1人減らす">−</button>
+        <input id="people" type="number" inputmode="numeric" min="1" max="50" value="2" aria-label="人数">
+        <button type="button" id="plus" aria-label="1人増やす">＋</button>
+        <span>人</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="years">雇用する期間 <output id="yearsOut">3年</output></label>
+      <input id="years" type="range" min="1" max="5" step="1" value="3">
+    </div>
+    <div class="field">
+      <label for="wage">月給（額面・1人あたり） <output id="wageOut">210,000円</output></label>
+      <input id="wage" type="range" min="170000" max="300000" step="5000" value="210000">
+      <p class="muted" style="margin:2px 0 0">日本人と同等以上が条件です。地域の最低賃金も確認を。</p>
+    </div>
+    <div class="field">
+      <label for="fee">月々の管理・支援費（1人あたり） <output id="feeOut">35,000円</output></label>
+      <input id="fee" type="range" min="10000" max="60000" step="1000" value="35000">
+      <p class="muted" style="margin:2px 0 0">監理団体・登録支援機関に払う費用。団体によって差があります。</p>
+    </div>
+  </div>
+
+  <label class="check"><input type="checkbox" id="housing" checked> 住まいを会社で用意する（家具・家電・敷金などの初期費用）</label>
+  <div class="field" id="rentField">
+    <label for="rent">家賃の会社負担（1人あたり月額） <output id="rentOut">10,000円</output></label>
+    <input id="rent" type="range" min="0" max="40000" step="1000" value="10000">
+    <p class="muted" style="margin:2px 0 0">本人から受け取る家賃との差額。実費を超える徴収はできません。</p>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-result">
+  <h2 id="h-result"><span class="no">3</span>費用の目安</h2>
+  <div class="kpis">
+    <div class="kpi main"><div class="l" id="kTotalL">総額（全員・期間合計）</div><div class="v" id="kTotal">—</div></div>
+    <div class="kpi"><div class="l">はじめにかかる費用（1人）</div><div class="v" id="kInit">—</div></div>
+    <div class="kpi"><div class="l">毎月の費用（1人）</div><div class="v" id="kMonth">—</div></div>
+    <div class="kpi"><div class="l">給与以外の上乗せ（1人・月平均）</div><div class="v" id="kExtra">—</div></div>
+  </div>
+
+  <div class="stack" id="stack" aria-hidden="true"></div>
+  <ul class="legend" id="legend"></ul>
+
+  <details open style="margin-top:12px">
+    <summary>内訳を見る（1人あたり）</summary>
+    <div class="tablewrap">
+      <table id="breakdown"></table>
+    </div>
+  </details>
+
+  <div class="actions">
+    <button class="btn" type="button" id="copy">結果をコピーして社内で共有</button>
+    <button class="btn ghost" type="button" id="reset">最初の値に戻す</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</section>
+
+<section class="card" aria-labelledby="h-cmp">
+  <h2 id="h-cmp"><span class="no">4</span>国どうしで比べる</h2>
+  <p class="muted" style="margin-top:0">いまの条件のまま、国だけを変えたときの1人あたりの総額です。行をタップするとその国に切り替わります。</p>
+  <div class="tablewrap">
+    <table class="cmp" id="cmp"></table>
+  </div>
+</section>
+
+<footer>
+  <p>※ 金額はすべて一般的な目安です。送出機関・監理団体・地域・職種によって変わります。正式な見積りは受入れを相談する監理団体・登録支援機関にご確認ください。社会保険料は会社負担分をおおよそ15.5%（健康保険・厚生年金・雇用保険・労災）で計算しています。</p>
+  <p>※ 2027年4月から技能実習は「育成就労」に移ります。育成就労では、本人が送出機関に払う手数料に上限が設けられ、超える分は受入企業が負担する仕組みになる見込みです。最新の取扱いは出入国在留管理庁・外国人育成就労機構の公表資料で確認してください。</p>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===== データ（目安） ===== */
+// sendFee: 送出機関への支払い（企業負担の目安・円）／flight: 片道航空券の目安／airport: 帰国時の航空券も含めるため往復換算は計算側で
+const COUNTRIES = [
+  { id:"vn", name:"ベトナム", flag:"🇻🇳",
+    tagline:"受入れ実績がいちばん多く、手続きの道筋が整っている国",
+    meters:{"日本語の学びやすさ":4,"受入れ実績":5,"人材の集めやすさ":3,"費用の安さ":3},
+    facts:{"人口":"約1億人","主な宗教":"仏教・無宗教が多い","食事":"米中心。食の制限はほとんどない","時差":"日本より2時間遅い","現地の月給":"約4〜6万円"},
+    good:["手先が器用で製造・建設・食品で実績が多い","先輩の同郷者が多く、職場になじみやすい","SNSでの家族・友人とのつながりが強く、定着につながる"],
+    note:["日本の人気が下がり気味で、早めの募集が大切","同郷者同士の情報で転職を考えることもある。待遇の説明は丁寧に"],
+    sendFee:250000, flight:50000 },
+  { id:"id", name:"インドネシア", flag:"🇮🇩",
+    tagline:"若い人口が多く、介護・農業・製造で伸びている国",
+    meters:{"日本語の学びやすさ":3,"受入れ実績":4,"人材の集めやすさ":5,"費用の安さ":3},
+    facts:{"人口":"約2.8億人","主な宗教":"イスラム教が約9割","食事":"豚肉・アルコールを避ける人が多い（ハラール）","時差":"日本より2時間遅い（ジャカルタ）","現地の月給":"約3〜5万円"},
+    good:["穏やかで協調性が高いと言われる","若い世代が多く、募集の母数が大きい","介護分野での評価が高い"],
+    note:["1日5回のお祈り・断食月（ラマダン）への配慮を","食事・社員食堂のメニューに気を配る"],
+    sendFee:300000, flight:60000 },
+  { id:"ph", name:"フィリピン", flag:"🇵🇭",
+    tagline:"英語が通じ、明るく接客・介護に強い国",
+    meters:{"日本語の学びやすさ":3,"受入れ実績":4,"人材の集めやすさ":4,"費用の安さ":2},
+    facts:{"人口":"約1.1億人","主な宗教":"キリスト教（カトリック）が多い","食事":"食の制限はほとんどない","時差":"日本より1時間遅い","現地の月給":"約4〜6万円"},
+    good:["英語で意思疎通しやすく、困りごとを相談しやすい","明るく人当たりがよい。接客・介護・外食で評価","海外就労の経験者が多い"],
+    note:["政府機関（DMW）での手続きが必要で、準備に時間がかかる","送出機関との契約ルールが細かい。早めに段取りを"],
+    sendFee:350000, flight:55000 },
+  { id:"mm", name:"ミャンマー", flag:"🇲🇲",
+    tagline:"日本語の習得が早く、まじめな人材が多い国",
+    meters:{"日本語の学びやすさ":5,"受入れ実績":4,"人材の集めやすさ":4,"費用の安さ":4},
+    facts:{"人口":"約5,400万人","主な宗教":"仏教が約9割","食事":"米中心。食の制限は少ない","時差":"日本より2時間30分遅い","現地の月給":"約2〜3万円"},
+    good:["文法が日本語に近く、日本語の上達が早い","目上を敬う文化があり、職場の決まりを守る","日本で働く意欲が高い"],
+    note:["現地の情勢により、出国手続きが長引くことがある","家族への仕送りの責任感が強い。給与の説明は丁寧に"],
+    sendFee:200000, flight:65000 },
+  { id:"np", name:"ネパール", flag:"🇳🇵",
+    tagline:"外食・介護で存在感が増している、人なつこい国",
+    meters:{"日本語の学びやすさ":4,"受入れ実績":3,"人材の集めやすさ":4,"費用の安さ":4},
+    facts:{"人口":"約3,000万人","主な宗教":"ヒンドゥー教が多い","食事":"牛肉を避ける人が多い","時差":"日本より3時間15分遅い","現地の月給":"約2〜3万円"},
+    good:["語順が日本語に近く、日本語を学びやすい","人なつこく、チームになじむのが早い","日本にネパール人のコミュニティが多い"],
+    note:["牛肉を使う料理・まかないに配慮を","特定技能が中心。技能実習の送出しは少なめ"],
+    sendFee:200000, flight:70000 },
+  { id:"kh", name:"カンボジア", flag:"🇰🇭",
+    tagline:"素直でまじめ、これから伸びる国",
+    meters:{"日本語の学びやすさ":3,"受入れ実績":3,"人材の集めやすさ":4,"費用の安さ":4},
+    facts:{"人口":"約1,700万人","主な宗教":"仏教が約9割","食事":"米中心。食の制限は少ない","時差":"日本より2時間遅い","現地の月給":"約2.5〜4万円"},
+    good:["素直で、教えたことを着実に身につける","農業・建設・食品製造で受入れが増えている","費用が比較的おさえやすい"],
+    note:["日本語教育の環境は地域差が大きい。入国前講習の内容を確認","同郷の先輩がまだ少ない職場が多い。相談相手づくりを"],
+    sendFee:220000, flight:65000 }
+];
+
+const STATUS = {
+  ikusei:{ label:"育成就労（2027年4月〜）", fee:35000, kosyu:150000, apply:40000, sendMul:1.2,
+    note:"技能実習に代わる新しい制度。3年で特定技能1号の水準まで育てます。本人の送出手数料に上限ができるため、企業負担は技能実習より増える見込み。" },
+  jisshu:{ label:"技能実習（〜2027年3月）", fee:35000, kosyu:150000, apply:40000, sendMul:1.0,
+    note:"2027年3月末までの入国が対象。入国後に約1か月の講習があり、その間の手当も企業負担です。" },
+  tokutei:{ label:"特定技能1号", fee:25000, kosyu:0, apply:60000, sendMul:0.6,
+    note:"一定の技能・日本語の試験に合格した人を即戦力として雇います。入国後講習はなく、転職ができる点に注意。" }
+};
+
+const COLORS = ["var(--b1)","var(--b2)","var(--b3)","var(--b4)","var(--b5)"];
+const DEFAULTS = { country:"vn", status:"ikusei", people:2, years:3, wage:210000, fee:35000, housing:true, rent:10000 };
+const SOCIAL_RATE = 0.155;
+
+let state = Object.assign({}, DEFAULTS);
+
+const $ = id => document.getElementById(id);
+const yen = n => Math.round(n).toLocaleString("ja-JP") + "円";
+const man = n => {
+  const v = n / 10000;
+  return (v >= 100 ? Math.round(v).toLocaleString("ja-JP") : (Math.round(v*10)/10).toLocaleString("ja-JP")) + "万円";
+};
+
+/* ===== 計算 ===== */
+function calc(s, countryId){
+  const c = COUNTRIES.find(x => x.id === (countryId || s.country));
+  const st = STATUS[s.status];
+  const months = s.years * 12;
+  const init = [
+    ["送出機関への費用", c.sendFee * st.sendMul],
+    ["渡航費（入国時・帰国時）", c.flight * 2],
+    ["在留資格の申請・書類", st.apply],
+    ["入国後講習（手当を含む）", st.kosyu],
+    ["健康診断・保険の加入", 15000],
+  ];
+  if (s.housing) init.push(["住まいの準備（家具・家電・敷金）", 150000]);
+  const initTotal = init.reduce((a,b)=>a+b[1],0);
+  const social = s.wage * SOCIAL_RATE;
+  const monthly = [
+    ["給与（額面）", s.wage],
+    ["社会保険料（会社負担）", social],
+    ["管理・支援費", s.fee],
+  ];
+  if (s.housing) monthly.push(["家賃の会社負担", s.rent]);
+  const monthTotal = monthly.reduce((a,b)=>a+b[1],0);
+  const perPerson = initTotal + monthTotal * months;
+  const extraPerMonth = (perPerson - s.wage * months) / months;
+  return { c, st, init, initTotal, monthly, monthTotal, perPerson, total: perPerson * s.people, extraPerMonth, months,
+    groups:[
+      ["給与", s.wage * months],
+      ["社会保険", social * months],
+      ["管理・支援費", s.fee * months],
+      ["はじめの費用", initTotal],
+      ["住まい", s.housing ? s.rent * months : 0]
+    ] };
+}
+
+/* ===== 描画 ===== */
+function renderCountries(){
+  $("countries").innerHTML = COUNTRIES.map(c =>
+    `<button type="button" class="cbtn" data-id="${c.id}" aria-pressed="${c.id===state.country}"><span class="flag" aria-hidden="true">${c.flag}</span>${c.name}</button>`
+  ).join("");
+}
+function renderProfile(){
+  const c = COUNTRIES.find(x=>x.id===state.country);
+  const meters = Object.entries(c.meters).map(([k,v]) =>
+    `<div class="meter-row"><span>${k}</span><div class="meter" role="img" aria-label="${k} 5段階中${v}"><i style="width:${v*20}%"></i></div></div>`).join("");
+  const facts = Object.entries(c.facts).map(([k,v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("");
+  $("profile").innerHTML = `
+    <div>
+      <p class="tagline">${c.flag} ${c.name}：${c.tagline}</p>
+      ${meters}
+      <ul class="facts" style="margin-top:8px">${facts}</ul>
+    </div>
+    <div style="display:grid;gap:10px;align-content:start">
+      <div class="box good"><h3>強み・よく聞く声</h3><ul>${c.good.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <div class="box note"><h3>受入れ前に気をつけたいこと</h3><ul>${c.note.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      <p class="muted" style="margin:0">※ 国ごとの傾向です。一人ひとりは違います。面接で人柄を見て決めましょう。</p>
+    </div>`;
+}
+function renderStatus(){
+  $("status").innerHTML = Object.entries(STATUS).map(([k,v]) =>
+    `<button type="button" data-k="${k}" aria-pressed="${k===state.status}">${v.label}</button>`).join("");
+  $("statusNote").textContent = STATUS[state.status].note;
+}
+function renderResult(){
+  const r = calc(state);
+  $("kTotalL").textContent = `総額（${state.people}人・${state.years}年）`;
+  $("kTotal").textContent = man(r.total);
+  $("kInit").textContent = man(r.initTotal);
+  $("kMonth").textContent = man(r.monthTotal);
+  $("kExtra").textContent = man(r.extraPerMonth);
+
+  const sum = r.groups.reduce((a,b)=>a+b[1],0);
+  $("stack").innerHTML = r.groups.map((g,i)=> `<span style="width:${g[1]/sum*100}%;background:${COLORS[i]}"></span>`).join("");
+  $("legend").innerHTML = r.groups.filter(g=>g[1]>0).map(g=>{
+    const i = r.groups.indexOf(g);
+    return `<li><i style="background:${COLORS[i]}"></i>${g[0]} ${Math.round(g[1]/sum*100)}%</li>`;
+  }).join("");
+
+  const rows = [];
+  rows.push(`<tr><th>はじめにかかる費用</th><th class="n">金額</th></tr>`);
+  r.init.forEach(([k,v]) => rows.push(`<tr class="sub"><td>${k}</td><td class="n">${yen(v)}</td></tr>`));
+  rows.push(`<tr><td><b>小計</b></td><td class="n"><b>${yen(r.initTotal)}</b></td></tr>`);
+  rows.push(`<tr><th>毎月かかる費用</th><th class="n">月額</th></tr>`);
+  r.monthly.forEach(([k,v]) => rows.push(`<tr class="sub"><td>${k}</td><td class="n">${yen(v)}</td></tr>`));
+  rows.push(`<tr><td><b>小計 × ${r.months}か月</b></td><td class="n"><b>${yen(r.monthTotal*r.months)}</b></td></tr>`);
+  rows.push(`<tr class="total"><td>1人あたり合計</td><td class="n">${yen(r.perPerson)}</td></tr>`);
+  $("breakdown").innerHTML = rows.join("");
+
+  const list = COUNTRIES.map(c => ({c, r: calc(state, c.id)})).sort((a,b)=>a.r.perPerson-b.r.perPerson);
+  $("cmp").innerHTML = `<tr><th>国</th><th class="n">はじめの費用</th><th class="n">1人あたり総額</th></tr>` +
+    list.map(x => `<tr data-id="${x.c.id}" class="${x.c.id===state.country?"on":""}" style="cursor:pointer" tabindex="0">
+      <td>${x.c.flag} ${x.c.name}</td><td class="n">${man(x.r.initTotal)}</td><td class="n">${man(x.r.perPerson)}</td></tr>`).join("");
+}
+function syncInputs(){
+  $("people").value = state.people;
+  $("years").value = state.years; $("yearsOut").textContent = state.years + "年";
+  $("wage").value = state.wage; $("wageOut").textContent = yen(state.wage);
+  $("fee").value = state.fee; $("feeOut").textContent = yen(state.fee);
+  $("rent").value = state.rent; $("rentOut").textContent = yen(state.rent);
+  $("housing").checked = state.housing;
+  $("rentField").style.display = state.housing ? "" : "none";
+}
+function renderAll(){ renderCountries(); renderProfile(); renderStatus(); syncInputs(); renderResult(); }
+
+/* ===== 操作 ===== */
+function setCountry(id){ state.country = id; renderCountries(); renderProfile(); renderResult(); }
+$("countries").addEventListener("click", e => { const b = e.target.closest(".cbtn"); if (b) setCountry(b.dataset.id); });
+$("cmp").addEventListener("click", e => { const tr = e.target.closest("tr[data-id]"); if (tr) setCountry(tr.dataset.id); });
+$("cmp").addEventListener("keydown", e => { if (e.key==="Enter"){ const tr = e.target.closest("tr[data-id]"); if (tr) setCountry(tr.dataset.id); }});
+$("status").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  state.status = b.dataset.k;
+  state.fee = STATUS[state.status].fee; // 制度に合わせて管理・支援費の目安を切り替え
+  renderStatus(); syncInputs(); renderResult();
+});
+const clampPeople = v => Math.min(50, Math.max(1, parseInt(v,10) || 1));
+$("minus").onclick = () => { state.people = clampPeople(state.people-1); syncInputs(); renderResult(); };
+$("plus").onclick  = () => { state.people = clampPeople(state.people+1); syncInputs(); renderResult(); };
+$("people").addEventListener("input", e => { if (e.target.value==="") return; state.people = clampPeople(e.target.value); renderResult(); });
+$("people").addEventListener("change", () => syncInputs());
+[["years",v=>state.years=+v],["wage",v=>state.wage=+v],["fee",v=>state.fee=+v],["rent",v=>state.rent=+v]].forEach(([id,fn])=>{
+  $(id).addEventListener("input", e => { fn(e.target.value); syncInputs(); renderResult(); });
+});
+$("housing").addEventListener("change", e => { state.housing = e.target.checked; syncInputs(); renderResult(); });
+$("reset").onclick = () => { state = Object.assign({}, DEFAULTS); renderAll(); toast("最初の値に戻しました"); };
+
+function toast(msg){ $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(()=>$("toast").textContent="", 2500); }
+$("copy").onclick = async () => {
+  const r = calc(state);
+  const text = [
+    "【外国人材 受入れ費用の目安】",
+    `国：${r.c.name}／制度：${r.st.label}`,
+    `人数：${state.people}人／期間：${state.years}年／月給：${yen(state.wage)}`,
+    `はじめの費用（1人）：${yen(r.initTotal)}`,
+    `毎月の費用（1人）：${yen(r.monthTotal)}`,
+    `1人あたり合計：${yen(r.perPerson)}`,
+    `総額：${yen(r.total)}`,
+    "※一般的な目安です。正式な見積りは監理団体・登録支援機関に確認してください。"
+  ].join("\n");
+  try { await navigator.clipboard.writeText(text); toast("コピーしました。メールやチャットに貼り付けられます"); }
+  catch(_) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("コピーしました"); } catch(__) { toast("コピーできませんでした"); }
+    ta.remove();
+  }
+};
+
+renderAll();
+})();
+</script>
+</body>
+</html>
