@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宴会仕込み計算</title>
+<style>
+:root{
+  --bg:#f7f5f0; --card:#ffffff; --ink:#2b2a27; --sub:#6b675f; --line:#e3ded3;
+  --accent:#b5452b; --accent-soft:#f6e3dc; --ok:#2f7a4f; --warn:#c07a12; --danger:#b3261e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1a18; --card:#262421; --ink:#f0ece4; --sub:#a9a398; --line:#3a3732;
+    --accent:#e07a5f; --accent-soft:#3a2a24; --ok:#6cc48f; --warn:#e3a94b; --danger:#ef8079; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;line-height:1.6;font-size:16px}
+header{padding:20px 16px 8px;max-width:880px;margin:0 auto}
+h1{font-size:1.4rem;margin:0}
+header p{margin:4px 0 0;color:var(--sub);font-size:.9rem}
+main{max-width:880px;margin:0 auto;padding:8px 16px 48px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 .num{background:var(--accent);color:#fff;border-radius:50%;width:24px;height:24px;
+  display:inline-grid;place-items:center;font-size:.8rem}
+label{display:block;font-size:.85rem;color:var(--sub);margin-bottom:4px}
+.row{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+input[type=date],input[type=time],input[type=number],select{
+  width:100%;font-size:1rem;padding:10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink)}
+.people{display:flex;align-items:center;gap:10px}
+.people button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-size:1.3rem;cursor:pointer}
+.people .val{font-size:2rem;font-weight:700;min-width:3.5em;text-align:center}
+input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.courses{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+@media (max-width:560px){.courses{grid-template-columns:1fr}}
+.course{border:2px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--bg);
+  text-align:left;color:var(--ink);font:inherit}
+.course strong{display:block;font-size:1rem}
+.course span{font-size:.8rem;color:var(--sub)}
+.course[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.summary div{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.summary b{display:block;font-size:1.2rem}
+.summary small{color:var(--sub);font-size:.75rem}
+.group{margin-top:14px}
+.group h3{font-size:.95rem;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.group h3 small{font-weight:400;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td{padding:7px 4px;border-bottom:1px dashed var(--line);vertical-align:top}
+td.qty{text-align:right;font-weight:700;white-space:nowrap}
+td.when{color:var(--sub);font-size:.78rem;width:7em}
+.deadline{display:grid;gap:8px}
+.dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;
+  padding:10px 12px;border-radius:10px;background:var(--bg);border-left:5px solid var(--ok)}
+.dl.soon{border-left-color:var(--warn)} .dl.late{border-left-color:var(--danger)}
+.dl .name{font-weight:700}
+.dl .date{font-size:.9rem}
+.dl .left{font-size:.85rem;font-weight:700;text-align:right}
+.dl.soon .left{color:var(--warn)} .dl.late .left{color:var(--danger)} .dl .left{color:var(--ok)}
+.dl input[type=checkbox]{width:20px;height:20px;accent-color:var(--ok)}
+.dl .done{grid-column:1/-1;font-size:.8rem;color:var(--sub);display:flex;gap:6px;align-items:center}
+.dl.ordered{opacity:.55}
+details summary{cursor:pointer;color:var(--sub);font-size:.9rem;margin-top:8px}
+.sup{display:grid;grid-template-columns:1fr 80px 100px;gap:6px;align-items:center;margin-top:8px;font-size:.85rem}
+.sup .h{color:var(--sub);font-size:.75rem}
+.sup label{margin:0;display:flex;gap:4px;align-items:center;grid-column:1/-1;font-size:.78rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-width:140px;padding:12px;border-radius:10px;border:none;font-size:1rem;font-weight:700;
+  background:var(--accent);color:#fff;cursor:pointer}
+.btn.sub{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.note{font-size:.78rem;color:var(--sub);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);
+  padding:10px 18px;border-radius:20px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.alert{background:var(--accent-soft);border-radius:10px;padding:10px;font-size:.88rem;margin-bottom:10px;display:none}
+@media print{ .noprint{display:none} body{background:#fff} .card{border:none} }
+</style>
+</head>
+<body>
+<header>
+  <h1>宴会・団体予約 仕込み計算</h1>
+  <p>人数とコースを選ぶと、食材ごとの仕込み量と卸への発注締め切りがわかります。</p>
+</header>
+
+<main>
+  <section class="card noprint">
+    <h2><span class="num">1</span>予約の内容</h2>
+    <div class="row">
+      <div>
+        <label for="date">宴会の日</label>
+        <input type="date" id="date">
+      </div>
+      <div>
+        <label for="time">開始時刻</label>
+        <input type="time" id="time" value="18:30">
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <label for="peopleRange">人数</label>
+      <div class="people">
+        <button type="button" id="minus" aria-label="1人減らす">−</button>
+        <div class="val"><span id="peopleVal">20</span><small style="font-size:1rem">名</small></div>
+        <button type="button" id="plus" aria-label="1人増やす">＋</button>
+      </div>
+      <input type="range" id="peopleRange" min="4" max="120" value="20">
+    </div>
+  </section>
+
+  <section class="card noprint">
+    <h2><span class="num">2</span>コースを選ぶ</h2>
+    <div class="courses" id="courses"></div>
+    <div style="margin-top:14px">
+      <label for="loss">ロス・予備の上乗せ：<b id="lossVal">10</b>%</label>
+      <input type="range" id="loss" min="0" max="30" step="5" value="10">
+      <p class="note">当日の急な増員や歩留まり（下処理で減る分）に備える分です。常連の団体なら5%、初めての団体なら10〜15%が目安。</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">3</span>発注の締め切り</h2>
+    <div class="alert" id="alert"></div>
+    <div class="deadline" id="deadlines"></div>
+    <details class="noprint">
+      <summary>卸ごとの締め切りルールを変える</summary>
+      <div id="supEdit"></div>
+      <p class="note">変更はこの端末のブラウザに保存されます（外部には送信しません）。</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">4</span>仕込み量の目安</h2>
+    <div class="summary">
+      <div><small>人数</small><b id="sPeople">-</b></div>
+      <div><small>コース</small><b id="sCourse" style="font-size:.95rem">-</b></div>
+      <div><small>上乗せ</small><b id="sLoss">-</b></div>
+    </div>
+    <div id="list"></div>
+    <p class="note">分量は一般的な飲食店の目安です。お店のレシピに合わせて調整してください。</p>
+    <div class="actions noprint">
+      <button class="btn" id="copy">発注メモをコピー</button>
+      <button class="btn sub" id="print">印刷する</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// 卸（仕入れ先）の初期ルール：何日前の何時まで、日曜休みか
+const DEFAULT_SUPPLIERS = {
+  fish:  { name:"鮮魚（魚屋・市場）", days:1, time:"15:00", sunOff:true },
+  meat:  { name:"精肉",               days:2, time:"17:00", sunOff:true },
+  veg:   { name:"青果",               days:1, time:"18:00", sunOff:false },
+  dry:   { name:"乾物・調味料・その他", days:3, time:"12:00", sunOff:true }
+};
+
+// 1人あたりの量。unit: g / ml / 個 / 丁 / 枚 / 尾。when: 仕込みのタイミング
+const COURSES = {
+  ume: { name:"梅コース", price:"飲み放題付 4,000円", desc:"揚げ物・鍋中心のカジュアル宴会", items:[
+    ["veg","キャベツ（サラダ・付け合わせ）",80,"g","当日朝"],
+    ["veg","レタス・ベビーリーフ",30,"g","当日朝"],
+    ["meat","鶏もも肉（唐揚げ）",120,"g","前日：下味"],
+    ["fish","刺身盛り用（サーモン・マグロ）",50,"g","当日：柵どり"],
+    ["meat","豚バラ薄切り（鍋）",80,"g","当日"],
+    ["veg","白菜（鍋）",100,"g","前日：カット"],
+    ["veg","長ねぎ",30,"g","前日：カット"],
+    ["veg","きのこ類",40,"g","当日"],
+    ["dry","豆腐",0.25,"丁","当日"],
+    ["dry","中華麺（〆）",0.5,"玉","当日"],
+    ["dry","鍋つゆ",250,"ml","前日：仕込み"],
+    ["dry","揚げ油（補充分）",30,"ml","当日"]
+  ]},
+  take: { name:"竹コース", price:"飲み放題付 5,500円", desc:"刺身と鍋の定番会席", items:[
+    ["fish","刺身用 鮮魚（3種）",90,"g","当日：柵どり"],
+    ["fish","白身魚の切り身（焼物）",1,"切れ","前日：塩・漬け"],
+    ["meat","鶏もも肉（水炊き）",130,"g","前日：カット"],
+    ["meat","鶏ガラ（スープ）",80,"g","前日：炊く"],
+    ["veg","白菜",120,"g","前日：カット"],
+    ["veg","春菊・水菜",40,"g","当日朝"],
+    ["veg","大根（つま・おろし）",60,"g","当日朝"],
+    ["veg","きのこ類",40,"g","当日"],
+    ["dry","豆腐",0.25,"丁","当日"],
+    ["dry","米（雑炊）",40,"g","当日"],
+    ["dry","卵（雑炊・茶碗蒸し）",1.5,"個","前日：茶碗蒸し地"],
+    ["dry","ポン酢",30,"ml","前日"]
+  ]},
+  matsu: { name:"松コース", price:"飲み放題付 8,000円", desc:"和牛付きの接待・慶事向け", items:[
+    ["fish","刺身用 鮮魚（5種）",120,"g","当日：柵どり"],
+    ["fish","活け車海老",1,"尾","当日"],
+    ["fish","鯛（焼物・切り身）",1,"切れ","前日：塩"],
+    ["meat","黒毛和牛サーロイン",100,"g","当日：常温戻し"],
+    ["veg","季節の野菜（炊合せ）",80,"g","前日：炊く"],
+    ["veg","焼き野菜（付け合わせ）",60,"g","当日"],
+    ["veg","大根（つま・おろし）",60,"g","当日朝"],
+    ["veg","柑橘・薬味",15,"g","当日"],
+    ["dry","米（土鍋ご飯）",80,"g","当日"],
+    ["dry","卵（茶碗蒸し）",1,"個","前日：地を作る"],
+    ["dry","だし用 昆布・かつお節",15,"g","前日：一番だし"],
+    ["dry","デザート（ゼリー等）",1,"個","前日"]
+  ]}
+};
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let suppliers = Object.assign({}, DEFAULT_SUPPLIERS, store.get("enkai_suppliers") || {});
+let ordered = store.get("enkai_ordered") || {};
+let course = "take";
+
+// 初期値：2週間後
+(function(){
+  const d = new Date(); d.setDate(d.getDate()+14);
+  $("date").value = ymd(d);
+})();
+
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const W = ["日","月","火","水","木","金","土"];
+function fmtDate(d){ return (d.getMonth()+1)+"/"+d.getDate()+"（"+W[d.getDay()]+"）"; }
+
+function fmtQty(v, unit){
+  if(unit==="g"){ return v>=1000 ? (Math.ceil(v/100)/10).toFixed(1)+" kg" : Math.ceil(v/10)*10+" g"; }
+  if(unit==="ml"){ return v>=1000 ? (Math.ceil(v/100)/10).toFixed(1)+" L" : Math.ceil(v/10)*10+" ml"; }
+  return Math.ceil(v)+" "+unit;
+}
+
+function renderCourses(){
+  $("courses").innerHTML = Object.entries(COURSES).map(([k,c]) =>
+    `<button type="button" class="course" data-k="${k}" aria-pressed="${k===course}">
+       <strong>${c.name}</strong><span>${c.price}<br>${c.desc}</span></button>`).join("");
+  document.querySelectorAll(".course").forEach(b => b.onclick = () => { course = b.dataset.k; renderCourses(); render(); });
+}
+
+function deadlineFor(key, party){
+  const s = suppliers[key];
+  const d = new Date(party); d.setDate(d.getDate() - Number(s.days));
+  const [h,m] = s.time.split(":").map(Number); d.setHours(h, m, 0, 0);
+  if(s.sunOff){ while(d.getDay()===0){ d.setDate(d.getDate()-1); } }
+  return d;
+}
+
+function leftText(ms){
+  if(ms < 0) return "締め切り済み";
+  const h = Math.floor(ms/3600000);
+  if(h < 24) return "あと"+h+"時間";
+  return "あと"+Math.floor(h/24)+"日";
+}
+
+function partyKey(){ return $("date").value+"_"+course; }
+
+function render(){
+  const people = Number($("peopleRange").value);
+  const loss = Number($("loss").value);
+  $("peopleVal").textContent = people;
+  $("lossVal").textContent = loss;
+  $("sPeople").textContent = people+"名";
+  $("sCourse").textContent = COURSES[course].name;
+  $("sLoss").textContent = "+"+loss+"%";
+
+  const party = new Date($("date").value+"T"+($("time").value||"18:00"));
+  const now = new Date();
+  const items = COURSES[course].items;
+  const used = [...new Set(items.map(i=>i[0]))];
+
+  // 締め切り
+  const pk = partyKey();
+  const dls = used.map(k => ({k, d:deadlineFor(k, party)})).sort((a,b)=>a.d-b.d);
+  let lateCount = 0;
+  $("deadlines").innerHTML = dls.map(({k,d}) => {
+    const ms = d - now; const done = ordered[pk+"_"+k];
+    const cls = done ? "ordered" : ms<0 ? "late" : ms<48*3600000 ? "soon" : "";
+    if(ms<0 && !done) lateCount++;
+    return `<div class="dl ${cls}">
+      <div class="name">${suppliers[k].name}</div>
+      <div class="left">${done ? "発注済み" : leftText(ms)}</div>
+      <div class="date">${fmtDate(d)} ${suppliers[k].time} まで</div><div></div>
+      <label class="done"><input type="checkbox" data-k="${k}" ${done?"checked":""}> 発注した</label>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".dl input").forEach(c => c.onchange = () => {
+    ordered[pk+"_"+c.dataset.k] = c.checked; store.set("enkai_ordered", ordered); render();
+  });
+  const a = $("alert");
+  if(isNaN(party)){ a.style.display="block"; a.textContent="宴会の日を入れてください。"; }
+  else if(lateCount){ a.style.display="block";
+    a.textContent = `締め切りを過ぎた卸が${lateCount}件あります。電話で間に合うか確認するか、コースの内容を調整しましょう。`; }
+  else a.style.display="none";
+
+  // 仕込み量
+  const mult = people * (1 + loss/100);
+  $("list").innerHTML = dls.map(({k}) => {
+    const rows = items.filter(i=>i[0]===k).map(([,n,q,u,w]) =>
+      `<tr><td>${n}</td><td class="when">${w}</td><td class="qty">${fmtQty(q*mult,u)}</td></tr>`).join("");
+    return `<div class="group"><h3>${suppliers[k].name}<small>締め ${fmtDate(deadlineFor(k,party))} ${suppliers[k].time}</small></h3>
+      <table>${rows}</table></div>`;
+  }).join("");
+}
+
+function renderSupEdit(){
+  $("supEdit").innerHTML = Object.entries(suppliers).map(([k,s]) => `
+    <div class="sup">
+      <div><b>${s.name}</b></div>
+      <div><span class="h">何日前</span><input type="number" min="0" max="14" value="${s.days}" data-k="${k}" data-f="days"></div>
+      <div><span class="h">何時まで</span><input type="time" value="${s.time}" data-k="${k}" data-f="time"></div>
+      <label><input type="checkbox" ${s.sunOff?"checked":""} data-k="${k}" data-f="sunOff"> 日曜休み（日曜にかかると前日の土曜に早める）</label>
+    </div>`).join("") + `<div class="actions"><button type="button" class="btn sub" id="reset">初期設定に戻す</button></div>`;
+  $("supEdit").querySelectorAll("input").forEach(el => el.oninput = el.onchange = () => {
+    const s = suppliers[el.dataset.k] = Object.assign({}, suppliers[el.dataset.k]);
+    s[el.dataset.f] = el.type==="checkbox" ? el.checked : el.value;
+    store.set("enkai_suppliers", suppliers); render();
+  });
+  $("reset").onclick = () => { suppliers = Object.assign({}, DEFAULT_SUPPLIERS); store.set("enkai_suppliers", null); renderSupEdit(); render(); };
+}
+
+function memoText(){
+  const people = Number($("peopleRange").value);
+  const party = new Date($("date").value+"T"+($("time").value||"18:00"));
+  const mult = people * (1 + Number($("loss").value)/100);
+  const items = COURSES[course].items;
+  let t = `【宴会発注メモ】${fmtDate(party)} ${$("time").value}〜 ${COURSES[course].name} ${people}名\n`;
+  [...new Set(items.map(i=>i[0]))].forEach(k => {
+    t += `\n■${suppliers[k].name}（締め ${fmtDate(deadlineFor(k,party))} ${suppliers[k].time}）\n`;
+    items.filter(i=>i[0]===k).forEach(([,n,q,u]) => t += `・${n} ${fmtQty(q*mult,u)}\n`);
+  });
+  return t;
+}
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+
+$("peopleRange").oninput = render;
+$("loss").oninput = render;
+$("date").onchange = render;
+$("time").onchange = render;
+$("minus").onclick = () => { $("peopleRange").value = Number($("peopleRange").value)-1; render(); };
+$("plus").onclick  = () => { $("peopleRange").value = Number($("peopleRange").value)+1; render(); };
+$("print").onclick = () => window.print();
+$("copy").onclick = async () => {
+  const t = memoText();
+  try{ await navigator.clipboard.writeText(t); toast("コピーしました。LINEやメールに貼れます"); }
+  catch(e){ prompt("下の文をコピーしてください", t); }
+};
+
+renderCourses(); renderSupEdit(); render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
