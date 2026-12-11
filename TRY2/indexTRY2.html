@@ -42,7 +42,7 @@ h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 
 /* 国選択 */
 .countries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media (min-width:640px){.countries{grid-template-columns:repeat(5,1fr)}}
+@media (min-width:640px){.countries{grid-template-columns:repeat(6,1fr)}}
 .cbtn{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-size:.88rem;cursor:pointer;text-align:center;line-height:1.3}
 .cbtn .flag{display:block;font-size:1.6rem;margin-bottom:2px}
 .cbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
@@ -253,7 +253,13 @@ const COUNTRIES = [
     facts:{"人口":"約2,200万人","主な言葉":"シンハラ語・タミル語","主な宗教":"仏教の方が多い","時差":"日本より3時間30分遅い"},
     proc:["送出管理費・入国前講習・航空券は、ほかの国（一般の職種）と同じ目安です"],
     care:["食事・宗教の配慮が要るかは、本人に確認しましょう"],
-    team:["組合ではシンハラ語のスタッフが対応します"] }
+    team:["組合ではシンハラ語のスタッフが対応します"] },
+  { id:"np", name:"ネパール", flag:"🇳🇵",
+    tagline:"日本で暮らすネパールの方が多い国",
+    facts:{"人口":"約3,000万人","主な言葉":"ネパール語","主な宗教":"ヒンドゥー教の方が多い","時差":"日本より3時間15分遅い"},
+    proc:["送出管理費・入国前講習・航空券は、ほかの国（一般の職種）と同じ目安です"],
+    care:["ヒンドゥー教徒の方は牛肉を食べないことが多いです。食事は本人と相談して決めます"],
+    team:[] }
 ];
 
 /* ===== 制度 ===== */
@@ -388,7 +394,7 @@ function renderProfile(){
     <div style="display:grid;gap:10px;align-content:start">
       <div class="box note"><h3>手続き</h3>${ul(c.proc)}</div>
       <div class="box note"><h3>食事・宗教の配慮</h3>${ul(c.care)}</div>
-      <div class="box good"><h3>組合の体制</h3>${ul(c.team)}</div>
+      ${c.team.length ? `<div class="box good"><h3>組合の体制</h3>${ul(c.team)}</div>` : ""}
     </div>`;
 }
 function renderStatus(){
