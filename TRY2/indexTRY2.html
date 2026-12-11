@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>外国人材 受入れシミュレーター</title>
-<meta name="description" content="外国人材の新規採用を検討している企業向けに、国ごとの特徴と、受入れにかかる費用の目安をその場で試算できるページです。">
+<meta name="description" content="外国人材の新規採用を検討している企業向けに、国ごとの手続きと、受入れにかかる費用の目安（税抜）をその場で試算できるページです。">
 <style>
 :root{
   --bg:#f3f6f2; --card:#ffffff; --ink:#1c2420; --muted:#5b6660; --line:#dde5df;
@@ -42,7 +42,7 @@ h2 .no{display:inline-grid;place-items:center;width:26px;height:26px;border-radi
 
 /* 国選択 */
 .countries{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media (min-width:640px){.countries{grid-template-columns:repeat(6,1fr)}}
+@media (min-width:640px){.countries{grid-template-columns:repeat(5,1fr)}}
 .cbtn{appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;font:inherit;font-size:.88rem;cursor:pointer;text-align:center;line-height:1.3}
 .cbtn .flag{display:block;font-size:1.6rem;margin-bottom:2px}
 .cbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
@@ -110,12 +110,13 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
 <div class="wrap">
 <header>
   <h1>外国人材 受入れシミュレーター</h1>
-  <p>国を選んで、人数と給与を動かすだけ。国ごとの特徴と、受入れにかかる費用の目安がすぐわかります。</p>
+  <p>国と制度を選んで、人数と給与を動かすだけ。受入れにかかる費用の目安がすぐわかります。金額はすべて<b>税抜・目安</b>です。</p>
 </header>
 
 <section class="card" aria-labelledby="h-country">
   <h2 id="h-country"><span class="no">1</span>どの国から迎えますか？</h2>
   <div class="countries" id="countries" role="group" aria-label="国を選ぶ"></div>
+  <p class="muted" style="margin:10px 0 0">人柄やまじめさは、国ではなく一人ひとりです。面接でしっかり確かめましょう。</p>
 
   <div class="profile" id="profile" aria-live="polite"></div>
 </section>
@@ -126,7 +127,15 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
   <div class="field">
     <label>在留資格（受入れの制度）</label>
     <div class="seg" id="status" role="group" aria-label="在留資格を選ぶ"></div>
-    <p class="muted" id="statusNote" style="margin:6px 0 0"></p>
+    <div class="muted" id="statusNote" style="margin:6px 0 0"></div>
+  </div>
+
+  <div class="field">
+    <label>職種</label>
+    <div class="seg" id="job" role="group" aria-label="職種を選ぶ">
+      <button type="button" data-j="general" aria-pressed="true">一般の職種</button>
+      <button type="button" data-j="kaigo" aria-pressed="false">介護</button>
+    </div>
   </div>
 
   <div class="grid2">
@@ -134,7 +143,7 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
       <label for="people">採用する人数</label>
       <div class="stepper">
         <button type="button" id="minus" aria-label="1人減らす">−</button>
-        <input id="people" type="number" inputmode="numeric" min="1" max="50" value="2" aria-label="人数">
+        <input id="people" type="number" inputmode="numeric" min="1" max="50" value="1" aria-label="人数">
         <button type="button" id="plus" aria-label="1人増やす">＋</button>
         <span>人</span>
       </div>
@@ -142,19 +151,16 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
     <div class="field">
       <label for="years">雇用する期間 <output id="yearsOut">3年</output></label>
       <input id="years" type="range" min="1" max="5" step="1" value="3">
+      <p class="muted" id="yearsNote" style="margin:2px 0 0"></p>
     </div>
     <div class="field">
       <label for="wage">月給（額面・1人あたり） <output id="wageOut">210,000円</output></label>
       <input id="wage" type="range" min="170000" max="300000" step="5000" value="210000">
       <p class="muted" style="margin:2px 0 0">日本人と同等以上が条件です。地域の最低賃金も確認を。</p>
     </div>
-    <div class="field">
-      <label for="fee">月々の管理・支援費（1人あたり） <output id="feeOut">35,000円</output></label>
-      <input id="fee" type="range" min="10000" max="60000" step="1000" value="35000">
-      <p class="muted" style="margin:2px 0 0">監理団体・登録支援機関に払う費用。団体によって差があります。</p>
-    </div>
   </div>
 
+  <label class="check"><input type="checkbox" id="futon"> 布団を組合で用意する（任意・10,000円）</label>
   <label class="check"><input type="checkbox" id="housing" checked> 住まいを会社で用意する（家具・家電・敷金などの初期費用）</label>
   <div class="field" id="rentField">
     <label for="rent">家賃の会社負担（1人あたり月額） <output id="rentOut">10,000円</output></label>
@@ -164,22 +170,31 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
 </section>
 
 <section class="card" aria-labelledby="h-result">
-  <h2 id="h-result"><span class="no">3</span>費用の目安</h2>
+  <h2 id="h-result"><span class="no">3</span>費用の目安（税抜）</h2>
   <div class="kpis">
-    <div class="kpi main"><div class="l" id="kTotalL">総額（全員・期間合計）</div><div class="v" id="kTotal">—</div></div>
-    <div class="kpi"><div class="l">はじめにかかる費用（1人）</div><div class="v" id="kInit">—</div></div>
-    <div class="kpi"><div class="l">毎月の費用（1人）</div><div class="v" id="kMonth">—</div></div>
-    <div class="kpi"><div class="l">給与以外の上乗せ（1人・月平均）</div><div class="v" id="kExtra">—</div></div>
+    <div class="kpi main"><div class="l" id="kKumiaiL">組合へのお支払い（1人・期間合計）</div><div class="v" id="kKumiai">—</div></div>
+    <div class="kpi"><div class="l">はじめに組合へ（1人）</div><div class="v" id="kInit">—</div></div>
+    <div class="kpi"><div class="l">毎月 組合へ（1人・1年目）</div><div class="v" id="kMonth">—</div></div>
+    <div class="kpi"><div class="l" id="kTotalL">総額（企業側の費用も含む）</div><div class="v" id="kTotal">—</div></div>
   </div>
 
   <div class="stack" id="stack" aria-hidden="true"></div>
   <ul class="legend" id="legend"></ul>
 
   <details open style="margin-top:12px">
-    <summary>内訳を見る（1人あたり）</summary>
+    <summary>組合へのお支払いの内訳（1人あたり・税抜）</summary>
     <div class="tablewrap">
       <table id="breakdown"></table>
     </div>
+    <p class="muted" style="margin:6px 0 0">「別途消費税」と書いた行には、消費税がかかります。入管・機構の手数料は、許可のあとに実費でご請求します。</p>
+  </details>
+
+  <details open style="margin-top:12px">
+    <summary>企業側で別にかかる費用の目安（1人あたり）</summary>
+    <div class="tablewrap">
+      <table id="company"></table>
+    </div>
+    <p class="muted" style="margin:6px 0 0">この欄は組合の請求ではありません。社会保険料の会社負担は、おおよそ15.5%（健康保険・厚生年金・雇用保険・労災）で計算しています。</p>
   </details>
 
   <div class="actions">
@@ -191,15 +206,15 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
 
 <section class="card" aria-labelledby="h-cmp">
   <h2 id="h-cmp"><span class="no">4</span>国どうしで比べる</h2>
-  <p class="muted" style="margin-top:0">いまの条件のまま、国だけを変えたときの1人あたりの総額です。行をタップするとその国に切り替わります。</p>
+  <p class="muted" style="margin-top:0">いまの条件のまま、国だけを変えたときの1人あたりの額です。行をタップするとその国に切り替わります。</p>
   <div class="tablewrap">
     <table class="cmp" id="cmp"></table>
   </div>
 </section>
 
 <footer>
-  <p>※ 金額はすべて一般的な目安です。送出機関・監理団体・地域・職種によって変わります。正式な見積りは受入れを相談する監理団体・登録支援機関にご確認ください。社会保険料は会社負担分をおおよそ15.5%（健康保険・厚生年金・雇用保険・労災）で計算しています。</p>
-  <p>※ 2027年4月から技能実習は「育成就労」に移ります。育成就労では、本人が送出機関に払う手数料に上限が設けられ、超える分は受入企業が負担する仕組みになる見込みです。最新の取扱いは出入国在留管理庁・外国人育成就労機構の公表資料で確認してください。</p>
+  <p>※ 金額は2026年12月時点の目安です。実際の額は、お見積りでご案内します。</p>
+  <p>※ 金額は税抜です。入管の手数料は、許可された在留期間で額が変わるため、許可のあとに実費でご請求します。</p>
 </footer>
 </div>
 
@@ -207,65 +222,57 @@ footer{font-size:.8rem;color:var(--muted);margin-top:8px}
 (function(){
 "use strict";
 
-/* ===== データ（目安） ===== */
-// sendFee: 送出機関への支払い（企業負担の目安・円）／flight: 片道航空券の目安／airport: 帰国時の航空券も含めるため往復換算は計算側で
+/* ===== 国（書くのは 手続き・言葉・食事と宗教の配慮・組合の体制 だけ。性格の言葉は国単位で書かない） ===== */
 const COUNTRIES = [
   { id:"vn", name:"ベトナム", flag:"🇻🇳",
     tagline:"受入れ実績がいちばん多く、手続きの道筋が整っている国",
-    meters:{"日本語の学びやすさ":4,"受入れ実績":5,"人材の集めやすさ":3,"費用の安さ":3},
-    facts:{"人口":"約1億人","主な宗教":"仏教・無宗教が多い","食事":"米中心。食の制限はほとんどない","時差":"日本より2時間遅い","現地の月給":"約4〜6万円"},
-    good:["手先が器用で製造・建設・食品で実績が多い","先輩の同郷者が多く、職場になじみやすい","SNSでの家族・友人とのつながりが強く、定着につながる"],
-    note:["日本の人気が下がり気味で、早めの募集が大切","同郷者同士の情報で転職を考えることもある。待遇の説明は丁寧に"],
-    sendFee:250000, flight:50000 },
+    facts:{"人口":"約1億人","主な言葉":"ベトナム語","主な宗教":"仏教・無宗教が多い","時差":"日本より2時間遅い"},
+    proc:["受入れ実績が多く、手続きの道筋が整っています"],
+    care:["食の制限がある方は少なめです。食事は本人に確認しましょう"],
+    team:["組合ではベトナム語のスタッフが対応します"] },
   { id:"id", name:"インドネシア", flag:"🇮🇩",
-    tagline:"若い人口が多く、介護・農業・製造で伸びている国",
-    meters:{"日本語の学びやすさ":3,"受入れ実績":4,"人材の集めやすさ":5,"費用の安さ":3},
-    facts:{"人口":"約2.8億人","主な宗教":"イスラム教が約9割","食事":"豚肉・アルコールを避ける人が多い（ハラール）","時差":"日本より2時間遅い（ジャカルタ）","現地の月給":"約3〜5万円"},
-    good:["穏やかで協調性が高いと言われる","若い世代が多く、募集の母数が大きい","介護分野での評価が高い"],
-    note:["1日5回のお祈り・断食月（ラマダン）への配慮を","食事・社員食堂のメニューに気を配る"],
-    sendFee:300000, flight:60000 },
+    tagline:"若い人口が多く、介護・農業・製造で受入れが増えている国",
+    facts:{"人口":"約2.8億人","主な言葉":"インドネシア語","主な宗教":"イスラム教の方が多い","時差":"日本より2時間遅い（ジャカルタ）"},
+    proc:["介護・農業・製造で受入れが増えています"],
+    care:["イスラム教徒の方が多いので、食事（ハラール）や礼拝の時間は本人と相談して決めます"],
+    team:["組合の連携先には、面接前から日本語を学ぶ送出機関があります"] },
   { id:"ph", name:"フィリピン", flag:"🇵🇭",
-    tagline:"英語が通じ、明るく接客・介護に強い国",
-    meters:{"日本語の学びやすさ":3,"受入れ実績":4,"人材の集めやすさ":4,"費用の安さ":2},
-    facts:{"人口":"約1.1億人","主な宗教":"キリスト教（カトリック）が多い","食事":"食の制限はほとんどない","時差":"日本より1時間遅い","現地の月給":"約4〜6万円"},
-    good:["英語で意思疎通しやすく、困りごとを相談しやすい","明るく人当たりがよい。接客・介護・外食で評価","海外就労の経験者が多い"],
-    note:["政府機関（DMW）での手続きが必要で、準備に時間がかかる","送出機関との契約ルールが細かい。早めに段取りを"],
-    sendFee:350000, flight:55000 },
+    tagline:"英語を使える人が多い国",
+    facts:{"人口":"約1.1億人","主な言葉":"フィリピノ語・英語","主な宗教":"キリスト教（カトリック）の方が多い","時差":"日本より1時間遅い"},
+    proc:["出国にはフィリピン政府（DMW）の手続きがあり、ほかの国より準備に時間がかかります","送出管理費と講習中の手当が、ほかの国より高くなります（内訳に表示）"],
+    care:["食の制限がある方は少なめです。食事は本人に確認しましょう"],
+    team:["英語でのやりとりもできます"] },
   { id:"mm", name:"ミャンマー", flag:"🇲🇲",
-    tagline:"日本語の習得が早く、まじめな人材が多い国",
-    meters:{"日本語の学びやすさ":5,"受入れ実績":4,"人材の集めやすさ":4,"費用の安さ":4},
-    facts:{"人口":"約5,400万人","主な宗教":"仏教が約9割","食事":"米中心。食の制限は少ない","時差":"日本より2時間30分遅い","現地の月給":"約2〜3万円"},
-    good:["文法が日本語に近く、日本語の上達が早い","目上を敬う文化があり、職場の決まりを守る","日本で働く意欲が高い"],
-    note:["現地の情勢により、出国手続きが長引くことがある","家族への仕送りの責任感が強い。給与の説明は丁寧に"],
-    sendFee:200000, flight:65000 },
-  { id:"np", name:"ネパール", flag:"🇳🇵",
-    tagline:"外食・介護で存在感が増している、人なつこい国",
-    meters:{"日本語の学びやすさ":4,"受入れ実績":3,"人材の集めやすさ":4,"費用の安さ":4},
-    facts:{"人口":"約3,000万人","主な宗教":"ヒンドゥー教が多い","食事":"牛肉を避ける人が多い","時差":"日本より3時間15分遅い","現地の月給":"約2〜3万円"},
-    good:["語順が日本語に近く、日本語を学びやすい","人なつこく、チームになじむのが早い","日本にネパール人のコミュニティが多い"],
-    note:["牛肉を使う料理・まかないに配慮を","特定技能が中心。技能実習の送出しは少なめ"],
-    sendFee:200000, flight:70000 },
+    tagline:"組合の連携先には、面接前から日本語を学ぶ送出機関がある国",
+    facts:{"人口":"約5,400万人","主な言葉":"ミャンマー語","主な宗教":"仏教の方が多い","時差":"日本より2時間30分遅い"},
+    proc:["国内の情勢により、出国の手続きが長引くことがあります"],
+    care:["食事・宗教の配慮が要るかは、本人に確認しましょう"],
+    team:["組合の連携先には、面接前から日本語を学ぶ送出機関があります","組合ではミャンマー語のスタッフが対応します"] },
   { id:"lk", name:"スリランカ", flag:"🇱🇰",
-    tagline:"教育水準が高く、英語も通じやすい、伸び盛りの国",
-    meters:{"日本語の学びやすさ":3,"受入れ実績":3,"人材の集めやすさ":4,"費用の安さ":4},
-    facts:{"人口":"約2,200万人","主な宗教":"仏教が約7割。ヒンドゥー教・イスラム教・キリスト教も","食事":"米とカレーが中心。牛肉を避ける人が多い","時差":"日本より3時間30分遅い","現地の月給":"約3〜5万円"},
-    good:["識字率が高く、学ぶ姿勢がしっかりしている","英語を話せる人が比較的多く、困りごとを相談しやすい","介護・外食・自動車整備などで受入れが増えている"],
-    note:["宗教・食事は人によって違う。本人に確認して配慮を","政府機関（SLBFE）への登録など出国手続きがある。送出機関は登録済みのところを選ぶ"],
-    sendFee:220000, flight:70000 }
+    tagline:"仏教徒の方が多い国",
+    facts:{"人口":"約2,200万人","主な言葉":"シンハラ語・タミル語","主な宗教":"仏教の方が多い","時差":"日本より3時間30分遅い"},
+    proc:["送出管理費・入国前講習・航空券は、ほかの国（一般の職種）と同じ目安です"],
+    care:["食事・宗教の配慮が要るかは、本人に確認しましょう"],
+    team:["組合ではシンハラ語のスタッフが対応します"] }
 ];
 
+/* ===== 制度 ===== */
 const STATUS = {
-  ikusei:{ label:"育成就労（2027年4月〜）", fee:35000, kosyu:150000, apply:40000, sendMul:1.2,
-    note:"技能実習に代わる新しい制度。3年で特定技能1号の水準まで育てます。本人の送出手数料に上限ができるため、企業負担は技能実習より増える見込み。" },
-  jisshu:{ label:"技能実習（〜2027年3月）", fee:35000, kosyu:150000, apply:40000, sendMul:1.0,
-    note:"2027年3月末までの入国が対象。入国後に約1か月の講習があり、その間の手当も企業負担です。" },
-  tokutei:{ label:"特定技能1号", fee:25000, kosyu:0, apply:60000, sendMul:0.6,
-    note:"一定の技能・日本語の試験に合格した人を即戦力として雇います。入国後講習はなく、転職ができる点に注意。" }
+  ikusei:{ label:"育成就労（2027年4月〜）",
+    note:"技能実習に代わる新しい制度で、期間は1〜3年です。4年目・5年目を選ぶと「特定技能1号に移った」として計算します。<br>" +
+      "特定技能1号に移るには、技能検定3級など（または特定技能1号評価試験）と、日本語A2相当（N4など）の合格が必要です。不合格のときは、再受験のため最長1年まで在留を続けられる場合があります。<br>" +
+      "本人が送出機関に払う費用は、<b>月給（1年目の所定内賃金）の2か月分まで</b>と決まっています。それを超える分は本人に負担させられないため、受入れ側で負担する前提でお見積りします。" },
+  jisshu:{ label:"技能実習（〜2027年3月）",
+    note:"技能実習の新しい計画の申請は<b>2027年3月31日まで</b>です。その日までに申請し、実習開始日が<b>2027年6月30日以前</b>の計画は、制度が変わったあとも技能実習として始められます（原則6月30日までに入国）。いま実習中の方は、そのまま技能実習を続けられます。<br>" +
+      "3号に進めるのは、2027年4月1日の時点で2号を1年以上行っている方です。" },
+  tokutei:{ label:"特定技能1号",
+    note:"一定の技能・日本語の試験に合格した人を即戦力として雇います。入国後講習はなく、転職ができる点に注意。支援委託料は2027年4月から全員一律です。" }
 };
 
 const COLORS = ["var(--b1)","var(--b2)","var(--b3)","var(--b4)","var(--b5)"];
-const DEFAULTS = { country:"vn", status:"ikusei", people:2, years:3, wage:210000, fee:35000, housing:true, rent:10000 };
+const DEFAULTS = { country:"vn", status:"ikusei", job:"general", people:1, years:3, wage:210000, futon:false, housing:true, rent:10000 };
 const SOCIAL_RATE = 0.155;
+const TAX = "別途消費税";
 
 let state = Object.assign({}, DEFAULTS);
 
@@ -276,37 +283,90 @@ const man = n => {
   return (v >= 100 ? Math.round(v).toLocaleString("ja-JP") : (Math.round(v*10)/10).toLocaleString("ja-JP")) + "万円";
 };
 
-/* ===== 計算 ===== */
+/* ===== 計算（1人あたり・税抜） =====
+   行：[名前, 金額, 注記]。金額 null は「実費・参考」で合計に入れない */
 function calc(s, countryId){
   const c = COUNTRIES.find(x => x.id === (countryId || s.country));
   const st = STATUS[s.status];
+  const ph = c.id === "ph", kaigo = s.job === "kaigo";
+  const sendM = (ph || kaigo) ? 10000 : 5000;          // 送出管理費（月）
+  const init = [], monthly = [], later = [], company = [];
+
+  if (s.status !== "tokutei"){
+    init.push(["入国前講習（送出機関）", kaigo ? 205000 : 25000, kaigo ? "介護は180,000〜230,000円（日本語N3対策を含む）。計算は205,000円" : ""]);
+    init.push(["入国後講習費", 95000, TAX]);
+    init.push(["入国後講習中の手当", ph ? 85000 : 60000, ""]);
+    init.push(["入国一式の書類作成料", ph ? 60000 : 55000, TAX]);
+    if (s.status === "jisshu") init.push(["機構への申請料", 3900, ""]);
+    else init.push(["育成就労計画の認定手数料", null, "実費"]);
+    init.push(["航空券（入国・片道）", 110000, "100,000〜120,000円（送出国・便で変わる）。計算は110,000円"]);
+    init.push(["健康診断", 8000, TAX]);
+    init.push(["総合保険（3年）", 27940, ""]);
+  } else {
+    init.push(["特定技能1号の初回費用", 160000, "支援計画の策定110,000円＋支援計画の実施（オリエンテーション）50,000円。技能実習・育成就労から移るときも同じ額"]);
+    init.push(["航空券（入国・片道）", 110000, "海外から迎えるとき。100,000〜120,000円（送出国・便で変わる）"]);
+    init.push(["健康診断", 8000, TAX]);
+    init.push(["総合保険（1年 8,350円×" + s.years + "年）", 8350 * s.years, ""]);
+  }
+  if (s.futon) init.push(["布団代（任意）", 10000, TAX]);
+
+  // 月額：期間で切り替わる。[名前, 月額, 月数, 注記]
+  if (s.status === "tokutei"){
+    monthly.push(["支援委託料", 20000, s.years * 12, ""]);
+  } else {
+    const m1 = (s.status === "ikusei" ? Math.min(s.years, 3) : s.years) * 12;
+    monthly.push([s.status === "ikusei" ? "監理支援費" : "監理費", 31000, m1,
+      TAX + "。" + (s.status === "ikusei" ? "日本語学習の費用は実費で別にご請求" : "会員区分により割引あり。ご相談ください")]);
+    monthly.push(["送出管理費", sendM, m1, "介護・フィリピンは月10,000円"]);
+    if (s.status === "ikusei" && s.years > 3){
+      monthly.push(["支援委託料（特定技能1号に移ったあと）", 20000, (s.years - 3) * 12, "4年目から"]);
+    }
+  }
+
+  // 途中でかかる費用
+  if (s.status === "ikusei"){
+    const n = Math.min(s.years, 3) - 1;
+    if (n > 0){
+      later.push(["在留期間の更新の書類作成料（10,000円×" + n + "回）", 10000 * n, TAX]);
+      later.push(["在留期間の更新の入管手数料（実費）", 33000 * n, "計算は33,000円×" + n + "回。許可された在留期間で額が変わる"]);
+    }
+    if (s.years > 3) later.push(["特定技能1号への移行（4年目の初め）", 160000, "支援計画の策定＋オリエンテーション"]);
+    later.push(["技能検定の受験料（参考）", null, "基礎級 21,300円／随時3級 18,200円（職種で変わる）"]);
+  } else if (s.status === "jisshu"){
+    const n = (s.years >= 2 ? 1 : 0) + (s.years >= 4 ? 1 : 0);
+    if (n > 0){
+      later.push(["2号・3号への移行の機構申請料（3,900円×" + n + "回）", 3900 * n, ""]);
+      later.push(["2号・3号への移行の入管手数料", null, "実費"]);
+    }
+    later.push(["技能検定の受験料（参考）", null, "基礎級 21,300円／随時3級 18,200円（職種で変わる）"]);
+  }
+
+  // 企業側で別にかかる費用（組合の請求ではない）
   const months = s.years * 12;
-  const init = [
-    ["送出機関への費用", c.sendFee * st.sendMul],
-    ["渡航費（入国時・帰国時）", c.flight * 2],
-    ["在留資格の申請・書類", st.apply],
-    ["入国後講習（手当を含む）", st.kosyu],
-    ["健康診断・保険の加入", 15000],
-  ];
-  if (s.housing) init.push(["住まいの準備（家具・家電・敷金）", 150000]);
-  const initTotal = init.reduce((a,b)=>a+b[1],0);
   const social = s.wage * SOCIAL_RATE;
-  const monthly = [
-    ["給与（額面）", s.wage],
-    ["社会保険料（会社負担）", social],
-    ["管理・支援費", s.fee],
-  ];
-  if (s.housing) monthly.push(["家賃の会社負担", s.rent]);
-  const monthTotal = monthly.reduce((a,b)=>a+b[1],0);
-  const perPerson = initTotal + monthTotal * months;
-  const extraPerMonth = (perPerson - s.wage * months) / months;
-  return { c, st, init, initTotal, monthly, monthTotal, perPerson, total: perPerson * s.people, extraPerMonth, months,
+  company.push(["給与（額面）", s.wage, months]);
+  company.push(["社会保険料（会社負担）", social, months]);
+  if (s.housing){
+    company.push(["家賃の会社負担", s.rent, months]);
+    company.push(["住まいの準備（家具・家電・敷金）", 150000, 1]);
+  }
+
+  const sumRows = rows => rows.reduce((a, r) => a + (r[1] || 0), 0);
+  const initTotal = sumRows(init);
+  const monthlyTotal = monthly.reduce((a, r) => a + r[1] * r[2], 0);
+  const laterTotal = sumRows(later);
+  const kumiai = initTotal + monthlyTotal + laterTotal;
+  const companyTotal = company.reduce((a, r) => a + r[1] * r[2], 0);
+  const perPerson = kumiai + companyTotal;
+  const firstMonth = monthly.filter(r => !/移ったあと/.test(r[0])).reduce((a, r) => a + r[1], 0);
+  return { c, st, init, monthly, later, company, initTotal, monthlyTotal, laterTotal, kumiai, companyTotal,
+    perPerson, firstMonth, months, total: perPerson * s.people, kumiaiAll: kumiai * s.people,
     groups:[
       ["給与", s.wage * months],
       ["社会保険", social * months],
-      ["管理・支援費", s.fee * months],
-      ["はじめの費用", initTotal],
-      ["住まい", s.housing ? s.rent * months : 0]
+      ["組合（毎月）", monthlyTotal],
+      ["組合（はじめ・途中）", initTotal + laterTotal],
+      ["住まい", s.housing ? s.rent * months + 150000 : 0]
     ] };
 }
 
@@ -318,63 +378,73 @@ function renderCountries(){
 }
 function renderProfile(){
   const c = COUNTRIES.find(x=>x.id===state.country);
-  const meters = Object.entries(c.meters).map(([k,v]) =>
-    `<div class="meter-row"><span>${k}</span><div class="meter" role="img" aria-label="${k} 5段階中${v}"><i style="width:${v*20}%"></i></div></div>`).join("");
   const facts = Object.entries(c.facts).map(([k,v]) => `<li><b>${k}</b><span>${v}</span></li>`).join("");
+  const ul = a => `<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
   $("profile").innerHTML = `
     <div>
       <p class="tagline">${c.flag} ${c.name}：${c.tagline}</p>
-      ${meters}
       <ul class="facts" style="margin-top:8px">${facts}</ul>
     </div>
     <div style="display:grid;gap:10px;align-content:start">
-      <div class="box good"><h3>強み・よく聞く声</h3><ul>${c.good.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-      <div class="box note"><h3>受入れ前に気をつけたいこと</h3><ul>${c.note.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-      <p class="muted" style="margin:0">※ 国ごとの傾向です。一人ひとりは違います。面接で人柄を見て決めましょう。</p>
+      <div class="box note"><h3>手続き</h3>${ul(c.proc)}</div>
+      <div class="box note"><h3>食事・宗教の配慮</h3>${ul(c.care)}</div>
+      <div class="box good"><h3>組合の体制</h3>${ul(c.team)}</div>
     </div>`;
 }
 function renderStatus(){
   $("status").innerHTML = Object.entries(STATUS).map(([k,v]) =>
     `<button type="button" data-k="${k}" aria-pressed="${k===state.status}">${v.label}</button>`).join("");
-  $("statusNote").textContent = STATUS[state.status].note;
+  $("statusNote").innerHTML = STATUS[state.status].note;
+  [...$("job").querySelectorAll("button")].forEach(b => b.setAttribute("aria-pressed", b.dataset.j === state.job));
 }
+const noteCell = n => n ? `<br><span class="muted">${n}</span>` : "";
+const amt = v => v === null ? "実費" : yen(v);
 function renderResult(){
   const r = calc(state);
-  $("kTotalL").textContent = `総額（${state.people}人・${state.years}年）`;
-  $("kTotal").textContent = man(r.total);
+  $("kKumiaiL").textContent = `組合へのお支払い（1人・${state.years}年）`;
+  $("kKumiai").textContent = man(r.kumiai);
   $("kInit").textContent = man(r.initTotal);
-  $("kMonth").textContent = man(r.monthTotal);
-  $("kExtra").textContent = man(r.extraPerMonth);
+  $("kMonth").textContent = yen(r.firstMonth);
+  $("kTotalL").textContent = `総額（${state.people}人・${state.years}年・企業側の費用も含む）`;
+  $("kTotal").textContent = man(r.total);
 
   const sum = r.groups.reduce((a,b)=>a+b[1],0);
   $("stack").innerHTML = r.groups.map((g,i)=> `<span style="width:${g[1]/sum*100}%;background:${COLORS[i]}"></span>`).join("");
-  $("legend").innerHTML = r.groups.filter(g=>g[1]>0).map(g=>{
-    const i = r.groups.indexOf(g);
-    return `<li><i style="background:${COLORS[i]}"></i>${g[0]} ${Math.round(g[1]/sum*100)}%</li>`;
-  }).join("");
+  $("legend").innerHTML = r.groups.map((g,i)=> g[1] > 0 ? `<li><i style="background:${COLORS[i]}"></i>${g[0]} ${Math.round(g[1]/sum*100)}%</li>` : "").join("");
 
   const rows = [];
-  rows.push(`<tr><th>はじめにかかる費用</th><th class="n">金額</th></tr>`);
-  r.init.forEach(([k,v]) => rows.push(`<tr class="sub"><td>${k}</td><td class="n">${yen(v)}</td></tr>`));
+  rows.push(`<tr><th>入国のとき1回かかる費用</th><th class="n">金額</th></tr>`);
+  r.init.forEach(([k,v,n]) => rows.push(`<tr class="sub"><td>${k}${noteCell(n)}</td><td class="n">${amt(v)}</td></tr>`));
   rows.push(`<tr><td><b>小計</b></td><td class="n"><b>${yen(r.initTotal)}</b></td></tr>`);
-  rows.push(`<tr><th>毎月かかる費用</th><th class="n">月額</th></tr>`);
-  r.monthly.forEach(([k,v]) => rows.push(`<tr class="sub"><td>${k}</td><td class="n">${yen(v)}</td></tr>`));
-  rows.push(`<tr><td><b>小計 × ${r.months}か月</b></td><td class="n"><b>${yen(r.monthTotal*r.months)}</b></td></tr>`);
-  rows.push(`<tr class="total"><td>1人あたり合計</td><td class="n">${yen(r.perPerson)}</td></tr>`);
+  rows.push(`<tr><th>毎月の費用</th><th class="n">月額 × 月数</th></tr>`);
+  r.monthly.forEach(([k,v,m,n]) => rows.push(`<tr class="sub"><td>${k}${noteCell(n)}</td><td class="n">${yen(v)} × ${m}か月<br>${yen(v*m)}</td></tr>`));
+  rows.push(`<tr><td><b>小計</b></td><td class="n"><b>${yen(r.monthlyTotal)}</b></td></tr>`);
+  if (r.later.length){
+    rows.push(`<tr><th>途中でかかる費用</th><th class="n">金額</th></tr>`);
+    r.later.forEach(([k,v,n]) => rows.push(`<tr class="sub"><td>${k}${noteCell(n)}</td><td class="n">${amt(v)}</td></tr>`));
+    rows.push(`<tr><td><b>小計</b></td><td class="n"><b>${yen(r.laterTotal)}</b></td></tr>`);
+  }
+  rows.push(`<tr class="total"><td>組合へのお支払い（1人・税抜）</td><td class="n">${yen(r.kumiai)}</td></tr>`);
   $("breakdown").innerHTML = rows.join("");
 
+  const crow = [`<tr><th>項目</th><th class="n">金額</th></tr>`];
+  r.company.forEach(([k,v,m]) => crow.push(`<tr class="sub"><td>${k}${k.startsWith("住まい")?noteCell("組合の請求ではありません（任意）"):""}</td><td class="n">${m>1?`${yen(v)} × ${m}か月<br>`:""}${yen(v*m)}</td></tr>`));
+  crow.push(`<tr class="total"><td>企業側の費用（1人）</td><td class="n">${yen(r.companyTotal)}</td></tr>`);
+  $("company").innerHTML = crow.join("");
+
   const list = COUNTRIES.map(c => ({c, r: calc(state, c.id)})).sort((a,b)=>a.r.perPerson-b.r.perPerson);
-  $("cmp").innerHTML = `<tr><th>国</th><th class="n">はじめの費用</th><th class="n">1人あたり総額</th></tr>` +
+  $("cmp").innerHTML = `<tr><th>国</th><th class="n">組合へのお支払い</th><th class="n">1人あたり総額</th></tr>` +
     list.map(x => `<tr data-id="${x.c.id}" class="${x.c.id===state.country?"on":""}" style="cursor:pointer" tabindex="0">
-      <td>${x.c.flag} ${x.c.name}</td><td class="n">${man(x.r.initTotal)}</td><td class="n">${man(x.r.perPerson)}</td></tr>`).join("");
+      <td>${x.c.flag} ${x.c.name}</td><td class="n">${man(x.r.kumiai)}</td><td class="n">${man(x.r.perPerson)}</td></tr>`).join("");
 }
 function syncInputs(){
   $("people").value = state.people;
   $("years").value = state.years; $("yearsOut").textContent = state.years + "年";
+  $("yearsNote").textContent = (state.status === "ikusei" && state.years > 3) ? "育成就労は3年まで。4年目からは特定技能1号に移ったとして計算しています。" : "";
   $("wage").value = state.wage; $("wageOut").textContent = yen(state.wage);
-  $("fee").value = state.fee; $("feeOut").textContent = yen(state.fee);
   $("rent").value = state.rent; $("rentOut").textContent = yen(state.rent);
   $("housing").checked = state.housing;
+  $("futon").checked = state.futon;
   $("rentField").style.display = state.housing ? "" : "none";
 }
 function renderAll(){ renderCountries(); renderProfile(); renderStatus(); syncInputs(); renderResult(); }
@@ -387,32 +457,35 @@ $("cmp").addEventListener("keydown", e => { if (e.key==="Enter"){ const tr = e.t
 $("status").addEventListener("click", e => {
   const b = e.target.closest("button[data-k]"); if (!b) return;
   state.status = b.dataset.k;
-  state.fee = STATUS[state.status].fee; // 制度に合わせて管理・支援費の目安を切り替え
   renderStatus(); syncInputs(); renderResult();
+});
+$("job").addEventListener("click", e => {
+  const b = e.target.closest("button[data-j]"); if (!b) return;
+  state.job = b.dataset.j; renderStatus(); renderResult();
 });
 const clampPeople = v => Math.min(50, Math.max(1, parseInt(v,10) || 1));
 $("minus").onclick = () => { state.people = clampPeople(state.people-1); syncInputs(); renderResult(); };
 $("plus").onclick  = () => { state.people = clampPeople(state.people+1); syncInputs(); renderResult(); };
 $("people").addEventListener("input", e => { if (e.target.value==="") return; state.people = clampPeople(e.target.value); renderResult(); });
 $("people").addEventListener("change", () => syncInputs());
-[["years",v=>state.years=+v],["wage",v=>state.wage=+v],["fee",v=>state.fee=+v],["rent",v=>state.rent=+v]].forEach(([id,fn])=>{
+[["years",v=>state.years=+v],["wage",v=>state.wage=+v],["rent",v=>state.rent=+v]].forEach(([id,fn])=>{
   $(id).addEventListener("input", e => { fn(e.target.value); syncInputs(); renderResult(); });
 });
 $("housing").addEventListener("change", e => { state.housing = e.target.checked; syncInputs(); renderResult(); });
+$("futon").addEventListener("change", e => { state.futon = e.target.checked; renderResult(); });
 $("reset").onclick = () => { state = Object.assign({}, DEFAULTS); renderAll(); toast("最初の値に戻しました"); };
 
 function toast(msg){ $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(()=>$("toast").textContent="", 2500); }
 $("copy").onclick = async () => {
   const r = calc(state);
   const text = [
-    "【外国人材 受入れ費用の目安】",
-    `国：${r.c.name}／制度：${r.st.label}`,
+    "【外国人材 受入れ費用の目安（税抜）】",
+    `国：${r.c.name}／制度：${r.st.label}／職種：${state.job === "kaigo" ? "介護" : "一般"}`,
     `人数：${state.people}人／期間：${state.years}年／月給：${yen(state.wage)}`,
-    `はじめの費用（1人）：${yen(r.initTotal)}`,
-    `毎月の費用（1人）：${yen(r.monthTotal)}`,
-    `1人あたり合計：${yen(r.perPerson)}`,
-    `総額：${yen(r.total)}`,
-    "※一般的な目安です。正式な見積りは監理団体・登録支援機関に確認してください。"
+    `組合へのお支払い（1人）：${yen(r.kumiai)}（はじめ ${yen(r.initTotal)}・毎月 ${yen(r.firstMonth)}）`,
+    `企業側で別にかかる費用（1人）：${yen(r.companyTotal)}`,
+    `総額（${state.people}人）：${yen(r.total)}`,
+    "※2026年12月時点の目安です。実際の額は、お見積りでご案内します。"
   ].join("\n");
   try { await navigator.clipboard.writeText(text); toast("コピーしました。メールやチャットに貼り付けられます"); }
   catch(_) {
