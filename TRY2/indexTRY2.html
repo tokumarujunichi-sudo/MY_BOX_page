@@ -227,7 +227,7 @@ const COUNTRIES = [
   { id:"vn", name:"ベトナム", flag:"🇻🇳",
     tagline:"受入れ実績がいちばん多く、手続きの道筋が整っている国",
     facts:{"人口":"約1億人","主な言葉":"ベトナム語","主な宗教":"仏教・無宗教が多い","時差":"日本より2時間遅い"},
-    proc:["受入れ実績が多く、手続きの道筋が整っています"],
+    proc:["出国の手続きは送出機関が進めます。組合の連携先とは長く取引があり、書類の流れが決まっています"],
     care:["食の制限がある方は少なめです。食事は本人に確認しましょう"],
     team:["組合ではベトナム語のスタッフが対応します"] },
   { id:"id", name:"インドネシア", flag:"🇮🇩",
@@ -255,11 +255,12 @@ const COUNTRIES = [
     care:["食事・宗教の配慮が要るかは、本人に確認しましょう"],
     team:["組合ではシンハラ語のスタッフが対応します"] },
   { id:"np", name:"ネパール", flag:"🇳🇵",
-    tagline:"日本で暮らすネパールの方が多い国",
+    tagline:"外食・介護で受入れが増えている国",
     facts:{"人口":"約3,000万人","主な言葉":"ネパール語","主な宗教":"ヒンドゥー教の方が多い","時差":"日本より3時間15分遅い"},
-    proc:["送出管理費・入国前講習・航空券は、ほかの国（一般の職種）と同じ目安です"],
-    care:["ヒンドゥー教徒の方は牛肉を食べないことが多いです。食事は本人と相談して決めます"],
-    team:[] }
+    proc:["ネパールは組合の実績が少ないため、目安の幅が大きくなります（料金はほかの国と同じ標準で計算しています）"],
+    care:["ヒンドゥー教徒の方が多く、牛肉を食べない方が多い国です。食事は本人に確認しましょう"],
+    team:["ネパールは、送出機関の選び方からご相談ください"],
+    costNote:"ネパールは組合の実績が少ないため、目安の幅が大きくなります" }
 ];
 
 /* ===== 制度 ===== */
@@ -392,8 +393,8 @@ function renderProfile(){
       <ul class="facts" style="margin-top:8px">${facts}</ul>
     </div>
     <div style="display:grid;gap:10px;align-content:start">
-      <div class="box note"><h3>手続き</h3>${ul(c.proc)}</div>
-      <div class="box note"><h3>食事・宗教の配慮</h3>${ul(c.care)}</div>
+      ${c.proc.length ? `<div class="box note"><h3>手続き</h3>${ul(c.proc)}</div>` : ""}
+      ${c.care.length ? `<div class="box note"><h3>食事・宗教の配慮</h3>${ul(c.care)}</div>` : ""}
       ${c.team.length ? `<div class="box good"><h3>組合の体制</h3>${ul(c.team)}</div>` : ""}
     </div>`;
 }
@@ -431,6 +432,7 @@ function renderResult(){
     rows.push(`<tr><td><b>小計</b></td><td class="n"><b>${yen(r.laterTotal)}</b></td></tr>`);
   }
   rows.push(`<tr class="total"><td>組合へのお支払い（1人・税抜）</td><td class="n">${yen(r.kumiai)}</td></tr>`);
+  if (r.c.costNote) rows.push(`<tr class="sub"><td colspan="2">※ ${r.c.costNote}</td></tr>`);
   $("breakdown").innerHTML = rows.join("");
 
   const crow = [`<tr><th>項目</th><th class="n">金額</th></tr>`];
